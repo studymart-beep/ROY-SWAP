@@ -2,7 +2,7 @@
 
 Roy'Swap is a planned desktop application for real-time AI face swapping in video calls. It will work with existing calling applications by exposing a virtual camera. Roy'Swap will **not** build its own calling platform.
 
-> **Current status: engineering foundation only.** This repository currently contains documentation. No application code, face-swapping engine, payment system, or complete user interface has been implemented. Phase 0 implementation requires explicit approval.
+> **Current status: engineering foundation plus portable engine foundation.** The repository contains documentation, a portable C++20 engine foundation, a versioned C ABI, and automated tests that pass in Termux. No desktop UI, camera or virtual-camera implementation, approved model, real AI inference, payment system, cloud inference, or OBS integration has been implemented. Windows/MSVC validation has not been performed.
 
 ## Vision
 
@@ -61,7 +61,7 @@ Unresolved decisions are listed in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
 - Development is currently performed from Android Termux using OpenCode. This is an **authoring environment**, not the production target.
 - The production target is Windows 10 and Windows 11. Windows-specific builds, virtual-camera drivers, and hardware performance tests have **not** been run in this environment.
 - The first reference compatibility machine is an older HP laptop with an Intel Core i5-M520, 8 GB RAM, and no dedicated graphics card. It is a **low-spec compatibility test machine**, not evidence that 720p/30 FPS will be achieved.
-- Documentation-only checks that can run on Termux are listed in [`docs/TESTING.md`](docs/TESTING.md).
+- Portable C++20 engine configuration, build, and unit tests have been run in Termux with Clang/CMake/Ninja; 17 checks passed. See [`docs/ENGINE_FOUNDATION.md`](docs/ENGINE_FOUNDATION.md) and [`docs/TESTING.md`](docs/TESTING.md).
 - Phase 0 Task 1 environment and licensing findings are recorded in [`docs/PHASE0_TASK1_FEASIBILITY.md`](docs/PHASE0_TASK1_FEASIBILITY.md). No model is approved and no Windows runtime test was performed.
 - Phase 0 and Phase 1 builds are internal previews. Licensing enforcement for any external preview distribution is unresolved (U-017); production launches must enforce the confirmed launch-time check.
 
@@ -72,9 +72,19 @@ Current files:
 ```text
 README.md
 CHANGELOG.md
+CMakeLists.txt
+CMakePresets.json
+.gitignore
+engine/
+  include/roy/roy_engine.h
+  src/
+  tests/
+models/
+  manifests/
 docs/
   ARCHITECTURE.md
   DEVELOPMENT.md
+  ENGINE_FOUNDATION.md
   MODEL_LICENSING.md
   PHASE0_TASK1_FEASIBILITY.md
   PRIVACY.md
@@ -86,11 +96,24 @@ docs/
 
 The proposed implementation layout is documented in [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md). Directories are created only when the files that belong in them exist; empty placeholder directories are avoided.
 
+## Portable engine build
+
+From the repository root with Clang, CMake, and Ninja available:
+
+```sh
+cmake --preset termux-ninja
+cmake --build build/termux --parallel 4
+ctest --test-dir build/termux --output-on-failure
+```
+
+The `windows-msvc-candidate` preset is a candidate only. It has not been validated on Windows and does not resolve U-008.
+
 ## Documentation
 
 | Document | Purpose |
 | --- | --- |
 | [Architecture](docs/ARCHITECTURE.md) | System boundaries, module communication, local-first design, future cloud design, and decision records |
+| [Engine foundation](docs/ENGINE_FOUNDATION.md) | Phase 1 Task 1 C++20 engine implementation, C ABI, backends, pipeline stages, metrics, and test evidence |
 | [Project structure](docs/PROJECT_STRUCTURE.md) | Proposed repository layout and directory responsibilities |
 | [Roadmap](docs/ROADMAP.md) | Development phases, objectives, deliverables, and acceptance criteria |
 | [Development](docs/DEVELOPMENT.md) | Coding standards, workflow, testing rules, and AI-agent rules |

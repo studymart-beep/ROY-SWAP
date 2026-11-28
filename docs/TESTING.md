@@ -2,7 +2,7 @@
 
 ## Status
 
-This document defines the testing strategy for Roy'Swap. The repository currently contains documentation only. No test suite, Windows test, virtual-camera test, or performance benchmark has been run.
+This document defines the testing strategy for Roy'Swap and records the portable C++20 engine tests that have run in Termux. No Windows, MSVC, camera, virtual-camera, real-inference, or performance benchmark has been run.
 
 ## Testing principles
 
@@ -12,6 +12,23 @@ This document defines the testing strategy for Roy'Swap. The repository currentl
 - GPU acceleration is optional and must be tested for both benefit and fallback.
 - Privacy and security checks are part of normal testing, not an afterthought.
 - Termux results and Windows results are reported separately.
+
+## Implemented portable engine evidence
+
+The Phase 1 Task 1 engine tests were run in Android Termux with Clang 21.1.8, CMake 4.5.1, Ninja 1.13.2, and the `termux-ninja` preset. C++20 was enabled with warnings treated as errors.
+
+```sh
+cmake --preset termux-ninja
+cmake --build build/termux --parallel 4
+ctest --test-dir build/termux --output-on-failure
+build/termux/engine/tests/roy_engine_tests
+```
+
+Result: CTest reported `1/1 Test #1: roy_engine_tests ... Passed`; the executable reported `Tests run: 17, passed: 17, failed: 0`. The build also compiled `engine/include/roy/roy_engine.h` from a C translation unit to verify that no C++ declarations leak across the ABI.
+
+The tests use synthetic frames, in-memory fixtures, and a temporary manifest/payload. They cover ABI version and struct-size validation, create/shutdown/destroy, invalid inputs, stale handles, backend registration/selection, CPU frame copying, frame geometry and capacity, hardware fact reporting, SHA-256, manifest validation, file-integrity mismatch, all nine stage timings, face-count rejection, unimplemented resize rejection, and an advisory quality decision with simulated metrics.
+
+The `local-cpu` backend and the detection/tracking/alignment/compositing/stabilization stages are structural test doubles. Their passing tests validate wiring and safety only; they do not validate face detection, tracking, alignment, inference, compositing, temporal stabilization, or visual quality.
 
 ## Test levels
 
@@ -80,7 +97,7 @@ Integration tests must avoid real biometric data and must not require internet a
 | Documentation and link checks | Yes | Yes | Yes |
 | Source secret/path scans | Yes | Yes | Yes |
 | Portable Rust logic/unit tests | Where toolchain is available | Yes | Yes |
-| Portable C++ engine unit tests | Where toolchain is available | Yes | Yes |
+| Portable C++ engine unit tests | Yes — 17 checks passed with Clang/CMake/Ninja | Required | Required |
 | TypeScript checks | Where toolchain is available | Yes | Yes |
 | Python service unit tests | Where toolchain is available | Yes | Yes |
 | Webcam hardware capture | No | Required | Required |

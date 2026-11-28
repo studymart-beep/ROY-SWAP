@@ -1,6 +1,6 @@
 # Roadmap
 
-This roadmap describes intended phases, not a promise of dates. The **Foundation** phase is complete at the documentation level. **Phase 0 implementation must not start without explicit approval.** Later phase order may change only through a documented decision that preserves confirmed product requirements.
+This roadmap describes intended phases, not a promise of dates. The **Foundation** phase is complete at the documentation level, and the explicitly requested **Phase 1 Task 1 portable engine foundation** has been added and tested in Termux. **The Phase 0 preview must not start without explicit approval.** Later phase order may change only through a documented decision that preserves confirmed product requirements.
 
 Phase 0 and Phase 1 builds are internal previews. Whether those preview builds enforce the confirmed launch-time licensing check before any external distribution is unresolved (U-017). Production launches must enforce the check; do not distribute a preview externally until U-017 is decided.
 
@@ -8,7 +8,8 @@ Phase 0 and Phase 1 builds are internal previews. Whether those preview builds e
 
 | Phase | Name | Status |
 | --- | --- | --- |
-| Foundation | Engineering foundation | Complete (documentation only) |
+| Foundation | Engineering foundation | Complete (documentation) |
+| Phase 1 Task 1 | Portable C++ engine foundation | Implemented and tested in Termux; Windows/MSVC and real inference not validated |
 | Phase 0 | Feasibility preview | Planned; approval required |
 | Phase 1 | Windows vertical slice with Telegram | Planned |
 | Phase 2 | Windows product MVP | Planned |
@@ -36,8 +37,23 @@ Phase 0 and Phase 1 builds are internal previews. Whether those preview builds e
 
 - Confirmed product decisions are represented without silent changes.
 - Unresolved decisions are explicitly listed rather than invented.
-- No application implementation, engine, payment system, or complete UI was added.
+- No application implementation, engine, payment system, or complete UI was added during the Foundation phase.
 - Windows test results are not claimed from the Termux environment.
+
+## Phase 1 Task 1 — Portable C++ engine foundation
+
+**Status:** implemented in this repository and tested in Termux. This is a scoped engineering task, not completion of roadmap Phase 1 (Windows vertical slice with Telegram).
+
+**Delivered:**
+
+- Portable C++20 CMake configuration and a versioned C ABI.
+- Backend contract, a labeled `local-cpu` passthrough test double, hardware fact detection, model manifest/integrity helpers, frame validation, nine-stage pipeline, metrics, advisory quality decisions, and 17 passing portable checks.
+
+**Not delivered by this task:**
+
+- An approved model, real AI inference, camera capture, desktop UI, virtual camera, OBS integration, Telegram validation, payments, cloud inference, Windows/MSVC validation, or performance evidence.
+
+Details and exact commands are in [`ENGINE_FOUNDATION.md`](ENGINE_FOUNDATION.md) and [`TESTING.md`](TESTING.md). No unresolved decision is closed by this task.
 
 ## Phase 0 — Feasibility preview
 

@@ -1,0 +1,22 @@
+# Structural test double only. No trained model or weight file exists.
+# Integrity fields are placeholders; this manifest is not approval for production use.
+model_id = roy.passthrough.test
+version = 1.0.0
+format = none
+approval_status = test_double
+source_url = internal
+license_reference = internal-test-double
+license_summary = Synthetic test fixture; not a redistributable AI model.
+input_name = frame
+input_dims = [1, 3, 2, 2]
+input_dtype = uint8
+output_name = frame
+output_dims = [1, 3, 2, 2]
+output_dtype = uint8
+min_memory_bytes = 1048576
+min_logical_cores = 1
+providers = [cpu]
+hash_algorithm = sha256
+sha256 = 0000000000000000000000000000000000000000000000000000000000000000
+expected_file_size = 1
+notes = Test double only. Frame passthrough is not AI inference.

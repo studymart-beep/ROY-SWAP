@@ -1,0 +1,28 @@
+# Build output
+build/
+build-*/
+cmake-build-*/
+out/
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+
+# CMake scratch
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+compile_commands.json
+
+# Local model cache: manifests are tracked, weights are not
+models/runtime/
+
+# OS/editor scratch files
+.DS_Store
+*.swp

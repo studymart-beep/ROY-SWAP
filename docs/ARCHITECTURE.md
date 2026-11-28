@@ -4,7 +4,7 @@
 
 This document defines the engineering architecture for Roy'Swap: module boundaries, responsibilities, communication paths, local-first processing, and the path to future cloud/hybrid processing.
 
-It is a **design foundation**, not a record of implemented code. Nodes marked "future" or "planned" do not exist yet. Phase 0 implementation requires explicit approval.
+It is a design foundation plus the implemented portable engine foundation from Phase 1 Task 1. Nodes marked "future" or "planned" still do not exist. Implementation is limited to what [`ENGINE_FOUNDATION.md`](ENGINE_FOUNDATION.md) records; Windows-specific work and real model inference remain unvalidated.
 
 ## 2. Confirmed constraints driving the design
 
@@ -64,7 +64,7 @@ flowchart LR
   ADMIN --> API
 ```
 
-Only `README.md` and documentation exist today. The diagram describes the intended system.
+The diagram describes the intended system. The implemented portion today is the portable C++ engine foundation and C ABI inside the `ENGINE` node; the desktop host, capture adapter, UI, backends with real inference, camera providers, and services are still planned.
 
 ## 4. Component responsibilities
 
@@ -73,8 +73,8 @@ Only `README.md` and documentation exist today. The diagram describes the intend
 | React/TypeScript UI | Screens, local view state, typed commands to the host, user consent prompts, status display | Camera access, database access, inference, licensing decisions, direct cloud calls |
 | Tauri 2 Rust host | Application lifecycle, permission boundaries, local SQLite and secure-storage access, hardware detection, backend selection policy, engine supervisor, virtual-camera controller, metrics aggregation, licensing client | Inference kernels, face-model internals, calling-platform features |
 | Versioned C ABI | Stable binary contract, opaque handles, POD structs, error codes, explicit memory ownership, ABI version negotiation | C++ templates/exceptions crossing the boundary, business policy |
-| C++ processing engine | Capture adapter, face detection/tracking, inference orchestration, compositing, frame metrics, adaptive controller | OS virtual-camera drivers, licensing, UI, network services |
-| Local CPU backend | ONNX Runtime CPU Execution Provider execution; default safe path | Network access, GPU-only assumptions |
+| C++ processing engine | Portable frame model, versioned ABI implementation, nine-stage orchestration, backend registry, manifest/integrity helpers, frame metrics, advisory quality decisions | Capture adapter, real face detection/tracking/inference/compositing, OS virtual-camera drivers, licensing, UI, network services |
+| Local CPU backend | Planned ONNX Runtime CPU Execution Provider execution; current `local-cpu` registration is a structural passthrough test double, not AI inference | Network access, GPU-only assumptions |
 | Local GPU backend | Compatible ONNX Runtime GPU execution when available; capability reporting | Being required for startup; direct virtual-camera access |
 | Future cloud backend | Remote execution behind the same backend contract; consent and residency metadata | Default processing, silent uploads, local profile ownership |
 | Virtual camera port | Common control/publish contract for camera providers | Face processing, licensing, calling-app behavior |
@@ -156,17 +156,19 @@ ProcessingBackend {
 - `applyQualityDecision` is the control surface for the adaptive controller.
 - A backend returns structured errors; it never partially succeeds silently.
 
+The implemented C++ contract is narrower than the conceptual interface above: it provides `capabilities()`, `prepare()`, and `process()`, with registration and selection through `BackendRegistry`. No runtime, face-profile, quality-control, or capture adapter is implemented. See [`ENGINE_FOUNDATION.md`](ENGINE_FOUNDATION.md) for the exact built surface.
+
 ### 7.2 Backend implementations
 
 | Backend | Location | Status | Notes |
 | --- | --- | --- | --- |
-| `LocalCpuBackend` | In-process | Required | ONNX Runtime CPU Execution Provider; works with no dedicated GPU |
-| `LocalGpuBackend` | In-process | Optional | Compatible ONNX Runtime execution provider when available; must fall back to CPU |
+| `LocalCpuBackend` | In-process | Contract required; structural test double implemented | Planned ONNX Runtime CPU Execution Provider. Current `local-cpu` registration only copies synthetic frames and is not inference |
+| `LocalGpuBackend` | In-process | Planned, not implemented | Compatible ONNX Runtime execution provider when available; must fall back to CPU |
 | `CloudBackend` | Remote | Future, not implemented | Same interface; explicit opt-in; never a default path |
 
 ### 7.3 Backend selection
 
-Hardware detection gathers OS version, CPU capabilities, RAM, available ONNX Runtime providers, and virtual-camera capability. Capability negotiation then ranks supported paths:
+The intended hardware detection gathers OS version, CPU capabilities, RAM, available ONNX Runtime providers, and virtual-camera capability. Capability negotiation then ranks supported paths:
 
 1. Prefer a local backend that meets the current quality budget.
 2. Use local GPU only when present, supported, and beneficial.
@@ -174,6 +176,8 @@ Hardware detection gathers OS version, CPU capabilities, RAM, available ONNX Run
 4. Consider cloud only when the user has explicitly consented and the policy permits it.
 
 Selections are explainable in the UI. A manual override does not remove safety gates or consent requirements.
+
+Current Phase 1 Task 1 detection records compile-time CPU architecture/SIMD facts, a logical-core hint, and OS-provided memory where available. It registers only the CPU provider, reports no GPU capability, and performs no ranking or virtual-camera detection.
 
 ### 7.4 Adaptive quality controller
 
@@ -198,6 +202,8 @@ Policy intent:
 - expose the active quality mode to the user.
 
 The 720p/30 FPS target is conditional on suitable hardware and recorded measurements. It is not a promise for all machines.
+
+Current Phase 1 Task 1 provides only an advisory decision helper driven by simulated or measured metrics. It does not resize frames, switch backends, or alter a running pipeline.
 
 ## 8. Virtual-camera subsystem
 
@@ -272,7 +278,7 @@ Cloud support is an architectural extension, not a current feature:
 
 ## 12. Security and privacy boundaries
 
-- The C ABI is a hardening boundary: validate handles, sizes, enums, and buffer lifetimes.
+- The C ABI is a hardening boundary: validate handles, sizes, enums, and buffer lifetimes. The implemented Phase 1 Task 1 boundary covers handle registry, exact struct sizes, enums, geometry, capacity, and documented buffer ownership; IPC hardening remains future work.
 - The UI is not trusted with direct access to biometric data.
 - Model bundles must be versioned, hashed, and verified before loading.
 - Secrets must come from secure storage or environment configuration, never source code.

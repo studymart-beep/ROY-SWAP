@@ -1,0 +1,65 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "termux-ninja",
+      "displayName": "Termux / Ninja / Clang (verified authoring environment)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/termux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "ROY_ENGINE_BUILD_TESTS": "ON",
+        "ROY_ENGINE_WARNINGS_AS_ERRORS": "ON"
+      }
+    },
+    {
+      "name": "windows-msvc-candidate",
+      "displayName": "Windows / Visual Studio 17 2022 x64 (candidate; not validated)",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/windows-msvc",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ROY_ENGINE_BUILD_TESTS": "ON",
+        "ROY_ENGINE_WARNINGS_AS_ERRORS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "termux-ninja",
+      "configurePreset": "termux-ninja",
+      "configuration": "Release"
+    },
+    {
+      "name": "windows-msvc-candidate",
+      "configurePreset": "windows-msvc-candidate",
+      "configuration": "Release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "termux-ninja",
+      "configurePreset": "termux-ninja",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "windows-msvc-candidate",
+      "configurePreset": "windows-msvc-candidate",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

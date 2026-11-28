@@ -2,7 +2,7 @@
 
 ## Scope
 
-This document defines how Roy'Swap is to be developed. It applies to human developers and AI coding agents. The repository currently contains documentation only; no implementation is approved before Phase 0 is explicitly authorized.
+This document defines how Roy'Swap is to be developed. It applies to human developers and AI coding agents. The repository contains a portable C++20 engine foundation added under an explicit Phase 1 Task 1 request. The Phase 0 preview, desktop host, camera integration, and real inference still require explicit authorization.
 
 ## Engineering principles
 
@@ -38,13 +38,13 @@ This document defines how Roy'Swap is to be developed. It applies to human devel
 | Area | Expectation |
 | --- | --- |
 | Rust host | Keep Tauri commands thin: validate, delegate to a service, map errors. Keep policy out of FFI glue. |
-| C++ engine | Keep code portable and free of Windows headers. Keep exceptions inside C++; return explicit status codes across the C ABI. |
+| C++ engine | Keep code portable and free of Windows headers. Use the C++20 baseline explicitly requested for Phase 1 Task 1. Keep exceptions inside C++; return explicit status codes across the C ABI. |
 | C ABI | Version structs and functions. Use opaque handles and fixed-width types. Define ownership for every buffer. |
 | TypeScript UI | Use typed command/event contracts. Do not put business rules in components when a shared module is clearer. |
 | Python services | Keep endpoints thin; separate entitlement logic from transport. Validate all input. |
 | Tests | Use descriptive names, deterministic fixtures, and assertions tied to acceptance criteria. |
 
-The exact C++ standard and toolchain baseline are unresolved (U-008); choose nothing silently.
+The exact production C++ standard and MSVC toolchain baseline remain unresolved (U-008). Phase 1 Task 1 explicitly required C++20 for the portable engine foundation; that scoped choice does not resolve U-008 or validate a Windows/MSVC build.
 
 ## Module boundaries
 
@@ -59,6 +59,8 @@ The exact C++ standard and toolchain baseline are unresolved (U-008); choose not
 | Windows virtual camera | `crates/roy-ipc` contracts and Windows SDK | Portable engine source, UI code |
 | Licensing client/service | HTTPS client, entitlement contracts, secure storage | Biometric data, video frames, engine code |
 | Admin dashboard | Admin API contracts | End-user local data |
+
+The current engine foundation introduces no third-party runtime dependency. MediaPipe, ONNX Runtime, and any inference runtime listed above remain future candidates subject to U-006, U-007, and license review.
 
 Dependency direction must remain acyclic. A new dependency between modules requires an architecture update in the same change.
 
@@ -85,7 +87,7 @@ See [`MODEL_LICENSING.md`](MODEL_LICENSING.md) for licensing gates.
 - Privacy/security checks confirming no biometric upload by default and no secrets in source.
 - Model manifest verification tests for hashes, versions, and license metadata.
 
-Termux can run documentation and portable checks only. Windows virtual-camera, driver, packaging, and hardware-performance tests must be run on Windows and reported with their environment. See [`TESTING.md`](TESTING.md).
+Termux can run documentation checks and portable C++20 engine checks. Windows virtual-camera, driver, packaging, MSVC, and hardware-performance tests must be run on Windows and reported with their environment. See [`TESTING.md`](TESTING.md).
 
 ## Development workflow
 

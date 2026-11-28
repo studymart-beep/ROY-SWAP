@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added - 2026-11-29
+
+- Phase 1 Task 1 portable C++20 engine foundation with CMake configuration, presets, public C ABI header, internal engine modules, and dependency-free automated tests.
+- Versioned C ABI with ABI checks, opaque handles, struct-size validation, init/shutdown/destroy, configuration, model manifest registration, backend discovery, synthetic-frame processing, result retrieval, metrics, errors, and documented ownership/thread-safety rules.
+- `ProcessingBackend` contract with a registered `local-cpu` passthrough backend that is explicitly labeled a structural test double, not AI inference.
+- Hardware capability abstraction that reports CPU facts and available memory where detectable, keeps CPU available, and does not invent GPU capabilities.
+- Model registry, manifest parser/validator, SHA-256 implementation, file size/hash verification, and a non-production test-double manifest under `models/manifests/`. No weights were added.
+- Platform-independent frame representation and a nine-stage pipeline with validation, normalization, structural detection/tracking/alignment/inference/compositing/stabilization/output stages, and per-stage instrumentation.
+- Performance monitor for FPS, latency, per-stage timing, errors, dropped frames, and process memory where available, plus an advisory adaptive-quality decision helper.
+- `docs/ENGINE_FOUNDATION.md` recording implemented architecture, test evidence, explicit test doubles, and Termux/Windows limitations.
+
 ### Added - 2026-11-28
 
 - Initial engineering foundation for Roy'Swap.
@@ -24,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Updated `README.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, `docs/PROJECT_STRUCTURE.md`, `docs/ROADMAP.md`, and `docs/TESTING.md` to reflect the implemented portable engine foundation while preserving all accepted ADRs and unresolved U-IDs.
 - Refined the initial documentation during self-review: added ADR-012 (existing models first), U-017–U-019, the internal-preview licensing caveat, and U-ID traceability for open items.
 - Linked the Phase 0 Task 1 feasibility report from `README.md` and `docs/PROJECT_STRUCTURE.md`. The report records evidence and recommendations without resolving U-003, U-005, U-006, U-007, U-008, or U-019.
 
@@ -42,7 +54,7 @@ IDs match the unresolved-decision register in `docs/ARCHITECTURE.md`.
 - U-005: Definition of "suitable hardware" for the 720p/30 FPS target.
 - U-006: ONNX Runtime GPU execution-provider choice.
 - U-007: MediaPipe packaging and exact license terms.
-- U-008: C++ standard and MSVC toolchain baseline.
+- U-008: C++ standard and MSVC toolchain baseline. Phase 1 Task 1 explicitly requested C++20 for this portable foundation; the Windows/MSVC baseline remains unresolved.
 - U-009: OS-backed key mechanism and key-loss behavior.
 - U-010: Session-level vs per-frame hybrid backend switching.
 - U-011: Cloud regions, retention, and deletion policy.
