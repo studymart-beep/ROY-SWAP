@@ -26,7 +26,7 @@ build/termux/engine/tests/roy_engine_tests
 
 Result: CTest reported `1/1 Test #1: roy_engine_tests ... Passed`; the executable reported `Tests run: 17, passed: 17, failed: 0`. The build also compiled `engine/include/roy/roy_engine.h` from a C translation unit to verify that no C++ declarations leak across the ABI.
 
-The tests use synthetic frames, in-memory fixtures, and a temporary manifest/payload. They cover ABI version and struct-size validation, create/shutdown/destroy, invalid inputs, stale handles, backend registration/selection, CPU frame copying, frame geometry and capacity, hardware fact reporting, SHA-256, manifest validation, file-integrity mismatch, all nine stage timings, face-count rejection, unimplemented resize rejection, and an advisory quality decision with simulated metrics.
+The tests use synthetic frames, in-memory fixtures, and a temporary manifest/payload. They cover ABI version and struct-size validation, create/shutdown/destroy, invalid inputs, null/invalid/double-destroy handle handling, backend registration/selection, CPU frame copying, frame geometry and capacity, hardware fact reporting, SHA-256, manifest validation, direct helper-level file-integrity mismatch, all nine stage timings, face-count rejection, unimplemented resize rejection, and an advisory quality decision with simulated metrics. There is no ABI-level manifest-registration, integrity-mismatch, concurrency, or stale-pointer-reuse test.
 
 The `local-cpu` backend and the detection/tracking/alignment/compositing/stabilization stages are structural test doubles. Their passing tests validate wiring and safety only; they do not validate face detection, tracking, alignment, inference, compositing, temporal stabilization, or visual quality.
 

@@ -13,12 +13,15 @@
  * exceptions cross this boundary.
  *
  * Versioning rules:
- *   - ROY_ENGINE_ABI_VERSION_MAJOR changes for incompatible changes.
- *   - MINOR changes for backward-compatible additions.
- *   - PATCH changes for compatible fixes.
+ *   - Public structs have a fixed layout within a MAJOR version.
+ *   - Adding, removing, reordering, or resizing a public field is incompatible
+ *     and requires a MAJOR version change.
+ *   - PATCH is for compatible implementation fixes. MINOR is reserved for
+ *     compatible additions that do not change any existing struct layout or
+ *     function signature.
  *   - Callers must set every struct_size field to sizeof(the struct) for this
  *     version; unknown larger or truncated smaller structs are rejected.
- *   - While MAJOR is 0, MINOR and PATCH must match exactly.
+ *   - While MAJOR is 0, MAJOR, MINOR, and PATCH must all match exactly.
  *
  * Memory ownership:
  *   - roy_engine_create() returns an opaque handle owned by the caller. The
@@ -40,8 +43,10 @@
  *     until the call returns.
  *
  * Error handling:
- *   - Functions return a RoyStatus code. On failure, call
- *     roy_engine_get_last_error() for an actionable message.
+ *   - Functions return a RoyStatus code. For calls made with a valid handle,
+ *     call roy_engine_get_last_error() for an actionable message.
+ *   - Failures before a handle exists, such as roy_engine_create() rejection,
+ *     return a status only; there is no handle on which to store last_error.
  *   - No C++ exception is allowed to escape any exported function.
  */
 

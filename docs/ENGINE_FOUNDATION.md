@@ -42,13 +42,13 @@ The ABI introduces:
 - `roy_engine_create()`, `roy_engine_shutdown()`, and `roy_engine_destroy()`.
 - `RoyEngineConfig`, `RoyProcessingRequest`, `RoyFrameResult`, `RoyBackendInfo`, `RoyEngineMetrics`, and `RoyErrorInfo`.
 - `roy_engine_process()`, `roy_engine_get_metrics()`, `roy_engine_get_backend_count()`, `roy_engine_get_backend_info()`, and `roy_engine_register_model_manifest()`.
-- `roy_engine_get_last_error()` for actionable failures.
+- `roy_engine_get_last_error()` for actionable failures reported through a valid handle; create-time failures return a status only.
 
 Rules:
 
-- Every public struct has a `struct_size` field. This version requires the exact `sizeof` value; unknown larger or truncated smaller structs are rejected.
-- `roy_engine_create()` returns a caller-owned handle. `roy_engine_destroy()` releases it. A live-handle registry makes null/stale handle calls fail instead of dereferencing invalid memory.
-- Input and output frame buffers remain caller-owned. The engine derives the required input size from `RoyFrameDescription`; callers must supply enough readable bytes. The engine does not retain caller pointers after a call.
+- Every public struct has a `struct_size` field. This version requires the exact `sizeof` value; unknown larger or truncated smaller structs are rejected. Adding a public field is therefore incompatible and requires a MAJOR ABI change.
+- `roy_engine_create()` returns a caller-owned handle. `roy_engine_destroy()` releases it. A live-handle registry rejects null and unregistered handles; callers must not reuse a destroyed handle value or destroy one concurrently with another call.
+- Input and output frame buffers remain caller-owned. The engine derives the required input size from `RoyFrameDescription` and cannot verify the caller's actual allocation; callers must supply enough readable bytes. The engine does not retain caller pointers after a call.
 - Output bytes are written up to `output_capacity`; `RoyFrameResult.bytes_written` reports the actual count.
 - Individual C ABI calls on one handle are serialized. Callers must not destroy a handle while another thread is using it and must not mutate buffers during a call.
 - Exported functions catch C++ exceptions and return status codes.
@@ -77,7 +77,7 @@ Hardware detection reports only facts it can establish on the current platform:
 - CPU architecture from compile-time targets.
 - Logical core hint from `std::thread::hardware_concurrency()`.
 - Compile-time SIMD flags, labeled as compile-time only.
-- Total/available physical memory from `/proc/meminfo`, `GlobalMemoryStatusEx`, or `sysctl` where available.
+- Total physical memory from `/proc/meminfo`, `GlobalMemoryStatusEx`, or Apple `sysctl`; available memory from Linux `/proc/meminfo` and Windows `GlobalMemoryStatusEx` where exposed. Apple currently reports total memory only.
 - CPU provider is always registered. GPU capability list is empty and no GPU backend is claimed.
 
 Detection notes are included in `HardwareCapabilities` so callers do not mistake missing data for a capability.
@@ -88,7 +88,7 @@ Detection notes are included in `HardwareCapabilities` so callers do not mistake
 
 Supported metadata includes model id, version, format, approval status, source/license references, input/output names, dimensions and dtypes, minimum memory/cores, execution providers, hash algorithm, SHA-256 digest, expected file size, and notes.
 
-`verify_model_file()` checks file size and SHA-256 against a manifest. It does not download, unpack, write, or distribute model files.
+`verify_model_file()` checks file size and SHA-256 against a manifest. It does not download, unpack, write, or distribute model files. It is an internal helper only in this task: registration parses and validates manifest metadata but does not accept a model-file path, so file integrity verification is not yet exposed through the C ABI and no `ROY_STATUS_INTEGRITY_MISMATCH` path is reachable there.
 
 Approval values are `candidate`, `test_double`, and `approved`. Only `approved` manifests can be processed without `ROY_ENGINE_FLAG_TEST_DOUBLE`; a `test_double` manifest requires the flag. No model is approved. `models/manifests/roy.passthrough-test.v1.manifest` is a structural fixture with placeholder integrity fields and no weight artifact.
 
@@ -131,10 +131,10 @@ ctest --test-dir build/termux --output-on-failure
 build/termux/engine/tests/roy_engine_tests
 ```
 
-Result: 1 CTest target and 17 individual checks passed, 0 failed. Coverage includes ABI version and struct-size checks, init/shutdown, invalid inputs, handle safety, backend registration/selection, CPU passthrough, frame validation, hardware reporting, SHA-256, manifest parsing/validation, file integrity, all nine stage timings, face-count rejection, resize rejection, and an adaptive quality decision with simulated metrics.
+Result: 1 CTest target and 17 individual checks passed, 0 failed. Coverage includes ABI version and struct-size checks, init/shutdown, null/invalid/double-destroy handle handling, invalid inputs, backend registration/selection, CPU passthrough, frame validation, hardware reporting, SHA-256, manifest parsing/validation, direct helper-level file integrity, all nine stage timings, face-count rejection, resize rejection, and an adaptive quality decision with simulated metrics. There is no ABI-level manifest-registration, integrity-mismatch, concurrency, or stale-pointer-reuse test.
 
 ## 10. Not validated here
 
-Termux results do not validate Windows/MSVC builds, Windows 10/11 behavior, virtual cameras, OBS, Telegram, camera capture, GPU execution providers, cloud processing, model licensing, real inference, visual quality, or the 720p/30 FPS target. Those remain separate work and must be reported with the actual Windows environment and hardware.
+Termux results do not validate Windows/MSVC builds, Windows 10/11 behavior, virtual cameras, OBS, Telegram, camera capture, GPU execution providers, cloud processing, model licensing, real inference, visual quality, or the 720p/30 FPS target. Those remain separate work and must be reported with the actual Windows environment and hardware. The C ABI currently accepts narrow `const char*` paths; Windows UTF-8 path handling is a future portability consideration.
 
 U-003, U-005, U-006, U-007, U-008, U-019, and all other entries in [`ARCHITECTURE.md`](ARCHITECTURE.md) remain unresolved unless that document explicitly says otherwise.

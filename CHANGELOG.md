@@ -39,6 +39,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Refined the initial documentation during self-review: added ADR-012 (existing models first), U-017–U-019, the internal-preview licensing caveat, and U-ID traceability for open items.
 - Linked the Phase 0 Task 1 feasibility report from `README.md` and `docs/PROJECT_STRUCTURE.md`. The report records evidence and recommendations without resolving U-003, U-005, U-006, U-007, U-008, or U-019.
 
+### Fixed
+
+- Raised the declared CMake minimum and preset requirement to 3.21 because `testPresets` require it.
+- Clarified that public struct layout is fixed within a MAJOR ABI version, create-time failures have no handle for `last_error`, and file integrity verification is an internal helper not yet exposed through the C ABI.
+- Corrected test-coverage and platform-memory wording to avoid implying ABI-level integrity tests, stale-pointer-reuse coverage, or Apple available-memory reporting.
+
 ### Removed
 
 - None.

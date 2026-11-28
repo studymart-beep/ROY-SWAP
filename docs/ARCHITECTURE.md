@@ -278,9 +278,9 @@ Cloud support is an architectural extension, not a current feature:
 
 ## 12. Security and privacy boundaries
 
-- The C ABI is a hardening boundary: validate handles, sizes, enums, and buffer lifetimes. The implemented Phase 1 Task 1 boundary covers handle registry, exact struct sizes, enums, geometry, capacity, and documented buffer ownership; IPC hardening remains future work.
+- The C ABI is a hardening boundary: validate handles, sizes, enums, and buffer lifetimes. The implemented Phase 1 Task 1 boundary covers registered handles, exact struct sizes, enums, geometry, capacity, and documented buffer ownership. Callers must supply genuinely readable input buffers; IPC hardening remains future work.
 - The UI is not trusted with direct access to biometric data.
-- Model bundles must be versioned, hashed, and verified before loading.
+- Model bundles must be versioned, hashed, and verified before loading. Phase 1 Task 1 provides internal manifest size/hash helpers but does not load bundles or expose verification through the C ABI.
 - Secrets must come from secure storage or environment configuration, never source code.
 - Detailed requirements are in [`SECURITY.md`](SECURITY.md) and [`PRIVACY.md`](PRIVACY.md).
 
